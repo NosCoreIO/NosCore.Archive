@@ -78,7 +78,7 @@ def work(a):
                 rows.append((zlib.crc32(l.encode('latin-1')),dict(f=fi,s=seq,k=kind,v=mon.get(t[4],-1) if t[3]=='3' else 0,
                   sk=num(t[5]),hm=num(t[14]),st=num(t[15]),d=num(t[13]),al=num(t[11]),hp=num(t[12]),ph=prev if t[3]=='3' else -1,
                   x=t[16:19],sc=sc,cl=cls,mo=morph,up=spup,lv=lev,he=hero,fa=fairy,eq=eq,sl=sl,b=bb(('1',me)),mb=bb((t[3],t[4])),
-                  ob='' if kind!='D' else bb(('1',t[2])),ds=dist,ml=stl.get(t[4],[-1,-1])[:2],ms='|'.join(stl.get(t[4],[0,0])[2:]) if t[3]=='3' else '',t=zlib.crc32((t[4]+'x').encode())&0xffff)))
+                  ob='' if kind!='D' else bb(('1',t[2])),ds=dist,an=num(t[7]),ml=stl.get(t[4],[-1,-1])[:2],ms='|'.join(stl.get(t[4],[0,0])[2:]) if t[3]=='3' else '',t=zlib.crc32((t[4]+'x').encode())&0xffff)))
         except (IndexError,ValueError): continue
     return fi,path,rows,einfo
 if __name__=='__main__':

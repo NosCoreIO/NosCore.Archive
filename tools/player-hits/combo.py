@@ -1,17 +1,34 @@
-from job import *
-def streaks(R):
-    # position of each use in its streak of the same skill
-    last={}; pos={}
-    for r in sorted((r for r in R if r['k'] in'MV'),key=lambda r:(r['f'],r['s'])):
-        f=r['f']; p=last.get(f)
-        n=p[1]+1 if p and p[0]==r['sk'] else 1
-        last[f]=(r['sk'],n); pos[id(r)]=n
-    return pos
-if __name__=='__main__':
-    R,E,X,F,g=load_(sys.argv[1]); P=streaks(R)
-    rows=lambda sk:[(int(c[i]),int(c[i+1])) for c in [SK[sk].get('FCOMBO',['']*3+['0']*9)[3:]] for i in(0,3,6) if int(c[i])]
-    G=[q for q in X if not q['unk'] and (q['slk'] or not q['el_on']) and not q['crit'] and q['gs']>.3]
-    sk=collections.Counter(q['r']['sk'] for q in G if rows(q['r']['sk']))
-    for s,n in sk.most_common(12):
-        m=max(a for a,_ in rows(s)); print('skill',s,rows(s))
-        by('streak position',lambda q:((P[id(q['r'])]-1)%m)+1,[q for q in G if q['r']['sk']==s],8)
+# How much more the combo steps of a basic attack do: per skill and animation, the likeliest percentage on each place of the formula.
+from like import *
+import like
+def scan(a):
+    path,places=a; R,E=rd(path); FX=fixed(R); g=collections.defaultdict(list)
+    for r in R:
+        if r['k']!='M' or r['v'] in FX or r['d']<=0 or r['hm'] not in(0,5) or r.get('an') is None: continue
+        g[spkey(r)].append(r)
+    return R,E,g
+def main(p):
+    R,E,g=scan((p,0)); H=collections.defaultdict(list)
+    for k,L in g.items():
+        O=[(r,)+o for r in L for o in [safe(r,E,())] if o and max(x[2] for x in o[0])>5]
+        ref=[x for x in O if not rows(x[0]['sk'])] or [x for x in O if x[0]['an'] not in {a for _,a in rows(x[0]['sk'])}]
+        T=[x for x in ref if x[2]]; s=0
+        if k[1] and T:
+            t=T[::max(1,len(T)//150)]; f=lambda s:sum(ll(o,r['d'],s) for r,o,_ in t); s=max(range(0,260,4),key=f); s=max(range(s-3,s+4),key=f)
+        elif k[1]: continue
+        rr=[ins(r,o,s if u else 0) for r,o,u in ref]
+        if len(rr)<15 or sum(rr)/len(rr)<.6: continue
+        for r,o,u in O:
+            if rows(r['sk']): H[r['cl'],r['mo'],r['sk'],r['an']].append((r,s if u else 0))
+    for k,L in sorted(H.items()):
+        if len(L)<12: continue
+        L=L[::max(1,len(L)//400)]; out=[]
+        for place in('attack','physical','final'):
+            best=max(((sum(ll(outcomes(r,E,(place,m))[0],r['d'],s) for r,s in L),m) for m in range(-10,61,1)))
+            out.append('%s +%d%% (%.0f)'%(place,best[1],best[0]))
+        print(k,rows(k[2]),'n',len(L),' | '.join(out))
+def safe(r,E,V):
+    try: return outcomes(r,E,V)
+    except Exception: return None
+def ins(r,o,s): return any((a+s*ea)*.99-2<=r['d']<=max(5,z+s*ez)*1.01+2 for _,a,z,ea,ez in o)
+if __name__=='__main__': main(sys.argv[1])
