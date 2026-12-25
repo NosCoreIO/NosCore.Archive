@@ -1,7 +1,7 @@
 # usage: phits.py out.jsonl.gz files...   One anonymous line per hit of the capturing player (their stats known) on a
 # monster, or on/from another player. No names, no ids.
 import sys,re,json,os,zlib,gzip,collections
-KEEP=re.compile(rb'(?:^|[\s"\]])(?:c_info|cond|lev|sc|pairy|in|mv|at|tp|c_map|c_mode|bf|bf_e|su|equip|slinfo|e_info|vb|st|stp|ct) ')
+KEEP=re.compile(rb'(?:^|[\s"\]])(?:c_info|cond|lev|sc|pairy|in|mv|at|tp|c_map|c_mode|bf|bf_e|su|equip|slinfo|e_info|vb|st|stp|ct|walk) ')
 def lines(path):
     with open(path,'rb') as f:
         for raw in f:
@@ -10,14 +10,16 @@ def lines(path):
             if s.startswith('{'):
                 try: j=json.loads(s)
                 except Exception: continue
-                if str(j.get('Direction') or '').startswith('Send'): continue
-                yield j.get('Raw') or ''; continue
+                r=j.get('Raw') or ''
+                if str(j.get('Direction') or '').startswith('Send') and not re.sub(r'^\d+ ','',r).startswith('walk '): continue
+                yield re.sub(r'^\d+ (?=walk )','',r); continue
             m=re.match(r'^(?:\[[^\]]*\]\s*)*',s); p=s[m.end():]
-            if '[Client]' in s[:m.end()] or '[Send]' in s[:m.end()]: continue
+            if ('[Client]' in s[:m.end()] or '[Send]' in s[:m.end()]) and not re.match(r'^\s*(?:\d+[ \t]+)?walk ',p): continue
             m2=re.match(r'^[\d:.]+\t([RS])\t\w*\t',p)
             if m2:
-                if m2[1]=='S': continue
-                p=p[m2.end():]
+                q=p[m2.end():]
+                if m2[1]=='S' and not re.match(r'^(?:\d+ )?walk ',q): continue
+                p=re.sub(r'^\d+ (?=walk )','',q)
             elif re.match(r'^\d+[ \t]',p): p=re.sub(r'^\d+[ \t]+(?=[a-z_]+\d? )','',p)
             yield p.lstrip('\t ')
 def num(x):
@@ -26,7 +28,7 @@ def num(x):
 def work(a):
     fi,path=a; rows=[]; einfo={}
     mon={}; me=None; lev=hero=cls=morph=-1; sc=None; fairy=[0,0]; bufs={}; pos={}; eq=''; sl=''; spup=0; hpp={}; n=0; seq=0
-    pl={}
+    stl={}
     for l in lines(path):
         t=l.split(' '); h=t[0]
         try:
@@ -47,10 +49,12 @@ def work(a):
             elif h=='in' and t[1]=='1':
                 i=next((i for i in range(3,8) if t[i].isdigit() and len(t[i])>=4),None)
                 if i: pos['1',t[i]]=(num(t[i+1]),num(t[i+2]))
+            elif h=='walk' and me: pos['1',me]=(num(t[1]),num(t[2]))
+            elif h=='st' and t[1]=='3': stl[t[2]]=[num(t[3]),num(t[4])]+[x for x in t[9:]]
             elif h=='mv': pos[t[1],t[2]]=(num(t[3]),num(t[4]))
             elif h=='at' and t[1]==me: pos['1',me]=(num(t[3]),num(t[4]))
             elif h=='tp': pos[t[1],t[2]]=(num(t[3]),num(t[4]))
-            elif h=='c_map': mon={}; bufs={k:v for k,v in bufs.items() if k==('1',me)}; pos={}; hpp={}
+            elif h=='c_map': mon={}; stl={}; bufs={k:v for k,v in bufs.items() if k==('1',me)}; pos={}; hpp={}
             elif h=='c_mode' and t[1]=='1' and t[2]==me: morph=num(t[3]); spup=num(t[4])
             elif h in('bf','bf_e'):
                 k=(t[1],t[2]); a=t[3].split('.'); b=bufs.setdefault(k,{})
@@ -74,7 +78,7 @@ def work(a):
                 rows.append((zlib.crc32(l.encode('latin-1')),dict(f=fi,s=seq,k=kind,v=mon.get(t[4],-1) if t[3]=='3' else 0,
                   sk=num(t[5]),hm=num(t[14]),st=num(t[15]),d=num(t[13]),al=num(t[11]),hp=num(t[12]),ph=prev if t[3]=='3' else -1,
                   x=t[16:19],sc=sc,cl=cls,mo=morph,up=spup,lv=lev,he=hero,fa=fairy,eq=eq,sl=sl,b=bb(('1',me)),mb=bb((t[3],t[4])),
-                  ob='' if kind!='D' else bb(('1',t[2])),ds=dist,t=zlib.crc32((t[4]+'x').encode())&0xffff)))
+                  ob='' if kind!='D' else bb(('1',t[2])),ds=dist,ml=stl.get(t[4],[-1,-1])[:2],ms='|'.join(stl.get(t[4],[0,0])[2:]) if t[3]=='3' else '',t=zlib.crc32((t[4]+'x').encode())&0xffff)))
         except (IndexError,ValueError): continue
     return fi,path,rows,einfo
 if __name__=='__main__':
@@ -98,7 +102,7 @@ if __name__=='__main__':
             for key,r in rows:
                 if seen.setdefault(key,fi)!=fi: continue
                 per[r['k'],r['cl'],r['mo']]+=1
-                for c in('sc','eq','sl','b','mb','ob'): r[c]=ref(r[c])
+                for c in('sc','eq','sl','b','mb','ob','ms'): r[c]=ref(r[c])
                 g.write(json.dumps(r,separators=(',',':'))+'\n')
         g.write(json.dumps({'tab':[k for k,_ in sorted(tab.items(),key=lambda x:x[1])],'einfo':E})+'\n')
     print('files',len(files),'bytes',os.path.getsize(sys.argv[1]))
