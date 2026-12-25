@@ -85,7 +85,7 @@ def work(a):
 if __name__=='__main__':
     import multiprocessing as mp
     files=[]
-    for a in sys.argv[2:]:
+    for a in sys.argv[1:]:
         if os.path.isdir(a):
             for r,_,fs in os.walk(a): files+=[os.path.join(r,f) for f in fs if f.lower().endswith(('.txt','.log','.jsonl'))]
         else: files.append(a)
