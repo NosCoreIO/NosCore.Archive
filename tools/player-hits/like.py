@@ -88,7 +88,7 @@ def ll(O,d,s):
         a=max(1,a+s*ea); z=max(5,z+s*ez); a=a*.995-2; z=z*1.005+2
         if a<=d<=z: x+=p/(z-a)
     return math.log(.03/max(50,2*d)+.97*x)
-def rows(sk):
+def combo_rows(sk):
     c=SK[sk].get('FCOMBO') if sk in SK else None; return [] if not c else [(int(c[i]),int(c[i+1])) for i in(3,6,9) if int(c[i])]
 def fixed(R):
     # monsters that take the same amount from every blow
@@ -96,7 +96,7 @@ def fixed(R):
     return {v for (v,d),x in c.items() if x>10 and x>.15*n[v]}
 def run(a):
     path,V=a; R,E=rd(path); g=collections.defaultdict(list); FX=fixed(R)
-    R=[r for r in R if r['v'] not in FX and r.get('an') not in {x for _,x in rows(r['sk'])}]
+    R=[r for r in R if r['v'] not in FX and r.get('an') not in {x for _,x in combo_rows(r['sk'])}]
     for r in R:
         if r['k']!='M' or r['d']<=0 or r['hm'] not in(0,5,3,6): continue
         try: o=outcomes(r,E,V)
@@ -144,7 +144,7 @@ if __name__=='__main__':
     for k,v in sorted(g.items(),key=lambda x:-len(x[1]))[:50]: print(k,len(v),round(sum(v)/len(v),2))
     # outfits that do not fit: per monster
     print('## not fitting: class morph monster lv(mon) n med ratio to the middle at the fitted rate')
-    R,E=rd(sys.argv[1]); g=collections.defaultdict(list); FX=fixed(R); print('fixed',sorted(FX)); R=[r for r in R if r['v'] not in FX and r.get('an') not in {x for _,x in rows(r['sk'])}]
+    R,E=rd(sys.argv[1]); g=collections.defaultdict(list); FX=fixed(R); print('fixed',sorted(FX)); R=[r for r in R if r['v'] not in FX and r.get('an') not in {x for _,x in combo_rows(r['sk'])}]
     for r in R:
         if r['k']!='M' or r['d']<=0 or r['hm'] not in(0,5): continue
         k=spkey(r)

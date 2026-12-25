@@ -11,7 +11,7 @@ def main(p):
     R,E,g=scan((p,0)); H=collections.defaultdict(list)
     for k,L in g.items():
         O=[(r,)+o for r in L for o in [safe(r,E,())] if o and max(x[2] for x in o[0])>5]
-        ref=[x for x in O if not rows(x[0]['sk'])] or [x for x in O if x[0]['an'] not in {a for _,a in rows(x[0]['sk'])}]
+        ref=[x for x in O if not combo_rows(x[0]['sk'])] or [x for x in O if x[0]['an'] not in {a for _,a in combo_rows(x[0]['sk'])}]
         T=[x for x in ref if x[2]]; s=0
         if k[1] and T:
             t=T[::max(1,len(T)//150)]; f=lambda s:sum(ll(o,r['d'],s) for r,o,_ in t); s=max(range(0,260,4),key=f); s=max(range(s-3,s+4),key=f)
@@ -19,14 +19,14 @@ def main(p):
         rr=[ins(r,o,s if u else 0) for r,o,u in ref]
         if len(rr)<15 or sum(rr)/len(rr)<.6: continue
         for r,o,u in O:
-            if rows(r['sk']): H[r['cl'],r['mo'],r['sk'],r['an']].append((r,s if u else 0))
+            if combo_rows(r['sk']): H[r['cl'],r['mo'],r['sk'],r['an']].append((r,s if u else 0))
     for k,L in sorted(H.items()):
         if len(L)<12: continue
         L=L[::max(1,len(L)//400)]; out=[]
         for place in('attack','physical','final'):
             best=max(((sum(ll(outcomes(r,E,(place,m))[0],r['d'],s) for r,s in L),m) for m in range(-10,61,1)))
             out.append('%s +%d%% (%.0f)'%(place,best[1],best[0]))
-        print(k,rows(k[2]),'n',len(L),' | '.join(out))
+        print(k,combo_rows(k[2]),'n',len(L),' | '.join(out))
 def safe(r,E,V):
     try: return outcomes(r,E,V)
     except Exception: return None
