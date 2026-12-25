@@ -57,3 +57,10 @@ for cr in(False,True):
         print(' whole hit x f:',*['%.2f=%d'%(f/100,F(f/100,f/100,f/100)) for f in range(40,104,2)])
         for n,z in(('.8x.7 all',(.56,)*3),('.5 all',(.5,)*3),('.8 all',(.8,)*3),('.7 all',(.7,)*3),('phys .8, all x .7',(.56,.7,.7)),('phys .5 rest .7',(.5,.7,.7)),('none',(1,1,1))): print('  ',n,F(*z))
         rr=[i(x['damage'])/max(1,sum(rng(x,crit=cr)[:2])/2) for x in T]; print('  ratio to unreduced middle',*['%.2f'%q(rr,p) for p in(.05,.25,.5,.75,.95)])
+
+print('## young mates again: ranged blows may be weakened by 30 % at close range')
+def ok2(x):
+    a,b,o,f=rng(x); d=i(x['damage']); z=[p*.7+e for p,e in o]; return ok(x) or (x['cls']=='1' and z[0]*.97-1<=d<=max(5,z[1])*1.03+1)
+for n,T in (('all',M),('ranged',[x for x in M if x['cls']=='1']),('not relevelled',[x for x in M if x['lvl']==x['lvl0']]),('no elemental',[x for x in M if x['elem']=='0'])): print(n,len(T),'%d'%(100*sum(map(ok2,T))/max(1,len(T))))
+for x in M:
+    if not ok2(x): print(*(x[k] for k in('file','map','vnum','lvl0','lvl','mlv','tvnum','tlevel','cls','elem','telem','up','dup','def','min','max','mode','damage','dist')),[round(v) for v in rng(x)[:2]])

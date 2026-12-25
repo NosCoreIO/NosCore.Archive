@@ -8,7 +8,7 @@ def lines(path):
             if s.startswith('{'):
                 try: j=json.loads(s)
                 except Exception: continue
-                p=j.get('Raw') or ''; snd=str(j.get('Direction') or '').startswith('Send')
+                p=(j.get('Raw') or '').rstrip('\r\n'); snd=str(j.get('Direction') or '').startswith('Send')
                 for k,v in j.items():
                     if isinstance(v,str) and k!='Raw':
                         m=T.search(v)

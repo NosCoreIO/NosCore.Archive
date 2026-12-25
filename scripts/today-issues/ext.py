@@ -11,7 +11,7 @@ def lines(path):
                 except Exception: continue
                 if str(j.get('Direction') or '').startswith('Send'): continue
                 r=j.get('Raw') or ''
-                yield r; continue
+                yield r.rstrip('\r\n'); continue
             m=re.match(r'^(?:\[[^\]]*\]\s*)*',s); p=s[m.end():]
             if '[Client]' in s[:m.end()] or '[Send]' in s[:m.end()]: continue
             p=re.sub(r'^\d+[ \t]+(?=[a-z_]+\d? )','',p) if re.match(r'^\d+[ \t]',p) else p
