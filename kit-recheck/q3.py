@@ -23,7 +23,7 @@ def work(fn):
             elif h=='at': 
                 mp=f[2]
                 if dead: C['revive died-on hero-level then-map'][(dead[0],hl//10*10,mp if t-dead[1]<60 else 'late')]+=1;dead=None
-            elif h=='c_map' and len(f)>2: mp=f[2];mob.clear();cards.clear()
+            elif h=='c_map' and len(f)>2: mp=f[2];own=cards[me];mob.clear();cards.clear();cards[me]=own
             elif h=='lev' and len(f)>10:
                 if dead and t-dead[1]<40: C['champion exp change after a death (hero level, sign)'][(I(f[10]),(I(f[9])>dead[2])-(I(f[9])<dead[2]))]+=1
                 lv=I(f[1]);hl=I(f[10]);hx=I(f[9]);work.hx=hx

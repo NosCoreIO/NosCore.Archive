@@ -21,7 +21,7 @@ def work(fn):
                 continue
             if h=='c_info' and len(f)>11: me=f[6];cl=I(f[11])
             elif h=='at': mp=f[2];pos[me]=(I(f[3]),I(f[4]));C['maps of the Draco raid'][(mp,)]+=mp in('214','220')
-            elif h=='c_map': mob.clear();cards.clear();hp.clear()
+            elif h=='c_map': own=cards[me];mob.clear();cards.clear();hp.clear();cards[me]=own
             elif h=='lev' and len(f)>10: lv=I(f[1])
             elif h=='sc' and len(f)>4: sc=(f[3],f[4])
             elif h=='in' and f[1] in '23': mob[f[3]]=f[2];pos[f[3]]=(I(f[4]),I(f[5]));hp[f[3]]=I(f[7])

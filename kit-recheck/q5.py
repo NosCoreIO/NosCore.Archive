@@ -74,4 +74,4 @@ if __name__=='__main__':
         for k,keep in enumerate(R):
             if keep and any(not x.startswith('map') for _,x in keep):
                 o.write('## recording %d, %d lines\n'%(k,len(keep)))
-                for t,x in keep[:400]: o.write('%s %s\n'%(hms(t),x))
+                for t,x in keep: o.write('%s %s\n'%(hms(t),x))

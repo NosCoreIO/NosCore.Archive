@@ -14,7 +14,7 @@ def work(fn):
         f=r[2].split(' ');h=f[0]
         try:
             if h=='c_info': me=f[6];cl=f[11]
-            elif h=='c_map': mob.clear();cards.clear()
+            elif h=='c_map': own=cards[me];mob.clear();cards.clear();cards[me]=own
             elif h=='lev': lv=f[1]
             elif h=='sc': sc=(f[3],f[4])
             elif h=='in' and f[1]=='3': mob[f[3]]=f[2];cards[f[3]]=set()
@@ -39,7 +39,9 @@ if __name__=='__main__':
                 for a,d in v: B[a].append(d)
                 base=max((a for a in B if a.startswith('11/') or a.startswith('14/')),key=lambda a:len(B[a]),default=None)
                 if base is None or len(B[base])<3: continue
-                b=B[base];mb=sum(b)/len(b);vb=sum((x-mb)**2 for x in b)/(len(b)-1);atk=(int(k[4][0])+int(k[4][1]))/2+15
+                b=B[base];mb=sum(b)/len(b);vb=sum((x-mb)**2 for x in b)/(len(b)-1);
+                if vb==0: continue   # a skill that always does the same damage
+                atk=(int(k[4][0])+int(k[4][1]))/2+15
                 for a,x in B.items():
                     if a==base: continue
                     m=sum(x)/len(x);var=max(vb,1)*(1/len(b)+1/len(x));A[(k[0],k[1],base,a)].append((100*(m-mb)/atk,(atk/100)**2/var,len(x),m/mb,k[5],k[3]))
