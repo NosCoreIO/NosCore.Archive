@@ -127,7 +127,7 @@ def main():
     BB=defaultdict(Counter)
     for k,n in B.items(): BB[k[0]][k[1:]]+=n
     w('7_box.txt',['%s used %d | %s'%(v,BN[v],' '.join('%s x%d%s*%d'%(k[0],k[1],k[2] and 'r'+k[2],n) for k,n in c.most_common(40))) for v,c in sorted(BB.items())])
-    w('8_ski.txt',['c%s l%s h%s m%s | %s *%d'%(k+(n,)) for k,n in sorted(S.items())])
+    w('8_ski.txt',['c%s l%s h%s m%s | %s *%d'%(k+(n,)) for k,n in sorted(S.items(),key=str)])
     w('9_einfo.txt',[x for k,v in sorted(E.items()) for x in sorted(v)])
     w('10_headers.txt',['server '+' '.join('%s:%d'%x for x in HS.most_common()),'client '+' '.join('%s:%d'%x for x in HC.most_common())])
     print(nf,'files')
