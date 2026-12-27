@@ -1,0 +1,7 @@
+key("i"); time.sleep(1); click(1650,920); time.sleep(1); click(1609,548); time.sleep(1.2)
+one("click",x=1361,y=365,double=True); time.sleep(1); shot("x2")
+click(1563,394); shot("after-box1"); shot("after-box2"); time.sleep(3); shot("after-box3")
+P=one("packets",last=300); print([p[:90] for p in P if re.search("guri|delay|rdi|ivn 10",p)][-24:])
+key("i"); time.sleep(.5); key("n"); time.sleep(1.2); click(250,104); time.sleep(.9); one("answer_dialog",yes=True); time.sleep(.6); shot("after-w1"); time.sleep(2.6); shot("after-w2"); time.sleep(3); shot("after-w3")
+print([p[:100] for p in one("packets",last=300) if re.search("guri|delay|c_map",p)][-10:])
+grid(["x2","after-box1","after-box2","after-box3","after-w1","after-w2","after-w3"],"g",900)
