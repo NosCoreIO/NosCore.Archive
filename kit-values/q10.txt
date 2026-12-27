@@ -1,0 +1,3 @@
+bagbox	c	^(\d+ )?guri 300 \S+ \S+ \S+ ([2-9]|\d\d+)$
+bagboxbar	s	^delay \d+ \d+ #guri\^300
+transform0	s	^sc_n \d+ (317|318|319) (\S+ ){35}0 
