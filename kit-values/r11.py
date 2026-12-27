@@ -94,7 +94,7 @@ if __name__=='__main__':
             for m in r[4]: M[m[0]].append(m)
     with open(os.path.join(out,'a.txt'),'w') as o:
         o.write('card: sheets with the card equal to one without it | different | files\n'+'\n'.join('%s: %d | %d | %d'%(k,*v) for k,v in sorted(P.items(),key=lambda z:int(z[0])))+'\n')
-        o.write('\nsheets lacking slot 0, 5 or 1\n'+'\n'.join('c%s l%s h%s | %s | t%s | %s | %s *%d'%(k+(n,)) for k,n in sorted(U.items(),key=lambda z:(z[0][0],int(z[0][1] or 0)))[:110])+'\n')
+        o.write('\nsheets lacking slot 0, 5 or 1\n'+'\n'.join('c%s l%s h%s | %s | t%s | %s | %s *%d'%(k+(n,)) for k,n in sorted(U.items(),key=lambda z:(z[0][0] or '',int(z[0][1] or 0)))[:110])+'\n')
     with open(os.path.join(out,'b.txt'),'w') as o:
         o.write('same gear and level, several sheets\n'+'\n'.join('c%s l%s h%s | %s | t%s\n   %s'%(k+('\n   '.join('%s *%d'%x for x in c.most_common(4)),)) for k,c in sorted(S.items(),key=lambda z:-sum(z[1].values()))[:45])+'\nslinfo\n'+'\n'.join(sorted(x for v in SL.values() for x in v))+'\n')
     with open(os.path.join(out,'c.txt'),'w') as o:
