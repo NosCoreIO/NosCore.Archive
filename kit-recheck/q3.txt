@@ -1,0 +1,5 @@
+arena716	s	^(msgi|sayi|infoi)2? .*\b716\b
+temple	s	^(msgi|sayi|infoi)2? .*\b(226[4-9]|227[0-2])\b
+totem872	s	^su 1 \d+ \d \d+ 872 
+asgobas902	s	^(msgi|sayi|infoi)2? .*\b725\b
+f2198	s	^(msgi|sayi|infoi)2? .*\b(2198|22[0-3]\d|224[0-6])\b
