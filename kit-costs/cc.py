@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Counts MP costs and card landings. Numbers only: no names, no player ids.
+Also N: my hits on monsters by recording, touched by others, hit before with the same skill.
 usage: cc.py <game.json> <out.json> <folder>..."""
 import sys,re,os,hashlib,json
 from collections import Counter,defaultdict
@@ -12,8 +13,9 @@ MISS={'1','4','7','2','-2'}
 W=.35
 def work(fn):
     mp=Counter();H=Counter();L=Counter();IH=Counter();IL=Counter();rows=0
+    fnid=int(hashlib.md5(fn.encode()).hexdigest()[:4],16)
     me=None;lvl=0;day=0;lt=None;vn={};worn={};mn=mmn=None;drop=None;cards=defaultdict(dict)
-    last={};mine=None;hitme=None;cast=None;prev=0
+    last={};others=set();N=Counter();P=Counter();seen=set();mine=None;hitme=None;cast=None;prev=0
     try: fh=open(fn,encoding='latin1')
     except OSError: return None
     for l in fh:
@@ -33,7 +35,7 @@ def work(fn):
                 for x in f[3:]:
                     q=x.split('.')
                     if len(q)>1 and q[0].isdigit() and q[1].isdigit() and q[1] in SELF: worn[int(q[0])]=q[1]
-            elif h=='in' and n>6 and f[1] in('2','3'): vn[(f[1],f[3])]=f[2];cards.pop((f[1],f[3]),None)
+            elif h=='in' and n>6 and f[1] in('2','3'): vn[(f[1],f[3])]=f[2];cards.pop((f[1],f[3]),None);others.discard((f[1],f[3]));seen-={x for x in seen if x[0]==(f[1],f[3])}
             elif h in('out','die') and n>2: cards.pop((f[1],f[2]),None)
             elif h=='stat' and n>4:
                 a,mx=int(f[3]),int(f[4])
@@ -48,7 +50,9 @@ def work(fn):
                 drop=None;cast=(t,f[7])
             elif h=='su' and n>14:
                 k=(f[1],f[2]);q=(f[3],f[4]);sk=f[5];miss=f[14] in MISS;alive=f[11]=='1'
-                who='me' if k==('1',me) else 'k'+k[0];to='me' if q==('1',me) else 'k'+q[0]
+                who='me' if k==('1',me) else 'k'+k[0]
+                if k[0]!='3' and who!='me': others.add(q)
+                to='me' if q==('1',me) else 'k'+q[0]
                 if who!='me' and to!='me': 
                     if q in last and last[q][1]!='me': last.pop(q,None)
                     continue
@@ -57,6 +61,10 @@ def work(fn):
                 land=alive and not miss
                 last[q]=(t,who,sk,to,hv,land,on,dict(worn),k)
                 H[(who,sk,to,hv[3],lvl,'land' if land else 'miss' if alive else 'dead',0)]+=1
+                if who=='me' and to=='k3' and land:
+                    fl=(int(q in others),int((q,sk) in seen));seen.add((q,sk));last[q]+=(fl,)
+                    N[(fnid,sk,hv[3],lvl)+fl+('#',)]+=1
+                    for c in on: N[(fnid,sk,hv[3],lvl)+fl+('on'+c,)]+=1
                 if land:
                     for c in on: H[(who,sk,to,hv[3],lvl,'on',c)]+=1
                 if who=='me':
@@ -80,6 +88,7 @@ def work(fn):
                 cards[k][c]=(t,t+(d/10 if d>0 else 1e6))
                 x=last.get(k)
                 if x and t-x[0]<W: L[(x[1],x[2],x[3],x[4][3],x[4][4],c,'land' if x[5] else 'no',int(was))]+=1
+                if x and len(x)>9 and t-x[0]<W: N[(fnid,x[2],x[4][3],x[4][4])+x[9]+(c if not was else 'r'+c,)]+=1
                 if k==('1',me):
                     if mine and t-mine[0]<W: L[('me',mine[1],'cast','0',lvl,c,'cast',int(was))]+=1
                     elif cast and t-cast[0]<W: L[('me',cast[1],'cast','0',lvl,c,'ct',int(was))]+=1
@@ -94,7 +103,7 @@ def work(fn):
                 elif hitme and t-hitme[0]<W:
                     for s,v in worn.items(): IL[(v,s,'struck',vn.get(k,'0'),c,int(was))]+=1
         except(ValueError,IndexError): continue
-    return rows,mp,H,L,IH,IL
+    return rows,mp,H,L,IH,IL,N
 def main():
     out=sys.argv[2];seen=set();u=[]
     for p in sys.argv[3:]:
@@ -109,7 +118,7 @@ def main():
                     h=hashlib.md5(q).hexdigest()
                     if h not in seen: seen.add(h);u.append(fn)
     u.sort(key=os.path.getsize,reverse=True)
-    R={x:Counter() for x in('mp','H','L','IH','IL')};F=defaultdict(set);nf=nr=0
+    R={x:Counter() for x in('mp','H','L','IH','IL','N')};F=defaultdict(set);nf=nr=0
     with Pool(max(2,(os.cpu_count() or 4)-2)) as pool:
         for i,r in enumerate(pool.imap_unordered(work,u,1)):
             if not r or r[0]<50: continue

@@ -14,5 +14,6 @@ for n,c in(('BS','SkillVNum'),('BI','ItemVNum'),('BC','CardId'),('BM','NpcMonste
     d={}
     for r in q('select "%s" v,%s from "BCard" where "%s" is not null'%(c,L,c)): d.setdefault(r['v'],[]).append([r[k] for k in 'efstarcx'])
     G[n]=d
+G['X']=[r['v'] for r in q('select "NpcMonsterVNum" v from "NpcMonster" where "CantDebuff"')]
 json.dump(G,open('game.json','w'),separators=(',',':'))
 print({k:len(v) for k,v in G.items()})
