@@ -1,0 +1,35 @@
+c_addobj	c	^(\d+ )?addobj 
+c_rmvobj	c	^(\d+ )?rmvobj 
+c_useobj	c	^(\d+ )?useobj 
+c_mg1	c	^(\d+ )?#?mg\^? ?1[ ^]
+c_mg2	c	^(\d+ )?#?mg\^? ?2[ ^]
+c_mg3	c	^(\d+ )?#?mg\^? ?3[ ^]
+c_mg4	c	^(\d+ )?#?mg\^? ?4[ ^]
+c_mg5	c	^(\d+ )?#?mg\^? ?5[ ^]
+c_mg6	c	^(\d+ )?#?mg\^? ?6[ ^]
+c_mg7	c	^(\d+ )?#?mg\^? ?7[ ^]
+c_mg8	c	^(\d+ )?#?mg\^? ?8[ ^]
+c_mg9	c	^(\d+ )?#?mg\^? ?9[ ^]
+c_mledit	c	^(\d+ )?mledit 
+c_mjoin	c	^(\d+ )?#?mjoin
+s_mjoinq	s	mjoin
+s_mlinfo	s	^mlinfo 
+s_mlinfobr	s	^mlinfobr 
+s_mlvisit	s	^mlvisit
+s_mlintro	s	^mlintro
+s_mlpt	s	^mlpt 
+s_mlobj	s	^mlobj 
+s_mltobj	s	^mltobj \d
+s_eff_g	s	^eff_g 
+s_mlo	s	^mlo_
+s_stash_all	s	^stash_all 
+c_deposit	c	^(\d+ )?deposit 
+c_withdraw	c	^(\d+ )?withdraw 
+c_repos	c	^(\d+ )?repos 
+c_stash_end	c	^(\d+ )?stash_end
+c_psl	c	^(\d+ )?ps_op 
+s_line_ml	s	^(msgi|infoi|sayi|msgi2|infoi2|sayi2|qnai|dlgi2?) .*\b(181|182|183|184|185|186|187|188|189|190|313|314|350|413|414|415|416|417|418|419|420|421|422|423|424|425|426|427|428|429|430|431|2097|2098|2099)\b
+enter_ml	s	^c_map 0 20001 
+c_ask_mate_ml	c	^(\d+ )?(n_run (4|5|6|7|9) |suctl .*|psl|say_p )
+s_guri_play	s	^guri [26] 1 
+c_guri	c	^(\d+ )?guri (500|4 |300 )
