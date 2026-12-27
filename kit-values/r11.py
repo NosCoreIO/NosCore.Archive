@@ -46,7 +46,7 @@ def work(fn):
                 on=tuple(sorted((k for k in live if k in STAT),key=int))
                 s=' '.join(f[1:25]);last=(t,s)
                 by[(cls,lv,hero,' '.join('%s=%s'%z for z in sorted(eq.items(),key=lambda z:int(z[0])) if z[0]!='11'),title)][on][s]+=1
-            elif h=='slinfo' and len(f)>40: sl[f[3]]=' '.join(f[1:46])
+            elif h=='slinfo' and len(f)>40: sl[f[3]]=' '.join(x if len(x)<8 or '.' in x else 'B' for x in f[1:46])
             elif h=='su' and f[3]=='1' and f[4]==me: hit=t;cur=None
             elif h=='stat':
                 n=[int(x) for x in f[1:5]]
