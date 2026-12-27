@@ -1,0 +1,5 @@
+raidbox	s	^delay \d+ \d+ #guri\^301
+guri702	s	^delay \d+ \d+ #guri\^702
+guri700	s	^delay \d+ \d+ #guri\^700
+wings	s	^delay \d+ \d+ #guri\^199
+transform0	s	^sc_n \d+ (317|318|319) (\S+ ){34}0 
